@@ -1,15 +1,31 @@
-export default function Home() {
+import Link from 'next/link';
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col items-center text-center gap-8 max-w-4xl mx-auto">
-      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-red-500/30 bg-red-950/20 text-red-200 text-sm shadow-[0_0_20px_-3px_rgba(220,38,38,0.4)] backdrop-blur-md animate-fade-in-up">
-        <span className="tracking-wide font-medium">Добро пожаловать!</span>
+    <div className="flex flex-col items-center justify-center min-h-full h-[calc(100vh-64px)] text-center p-6">
+      <div className="max-w-3xl">
+        <h1 className="text-5xl md:text-6xl font-bold mb-6 text-white tracking-tight">
+          Welcome to Starter Kit
+        </h1>
+        <p className="text-lg md:text-xl mb-10 text-gray-400">
+          Это чистое и производительное ядро (Next.js + NestJS + Prisma), очищенное от специфичной бизнес-логики. Готово для старта новых проектов.
+        </p>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <Link
+            href="/login"
+            className="px-8 py-3 bg-white text-black font-semibold rounded-lg hover:bg-gray-200 transition-colors"
+          >
+            Войти (Login)
+          </Link>
+          <Link
+            href="/dashboard"
+            className="px-8 py-3 bg-[#1e1e1e] hover:bg-[#2e2e2e] text-white border border-gray-800 font-semibold rounded-lg transition-colors"
+          >
+            Панель управления
+          </Link>
+        </div>
       </div>
-      <h1 className="text-6xl sm:text-7xl lg:text-8xl font-medium tracking-tight text-white leading-[0.95]">
-        Стартовый набор next.js
-      </h1>
-      <p className="text-xl text-zinc-400 leading-relaxed max-w-2xl font-light mx-auto">
-        Boost Productivity With AI-Powered Suggestions, Real-Time Debugging, And Intelligent Automation—Focus On What Truly Matters: <span className="text-red-200">Innovation.</span>
-      </p>
     </div>
   );
 }

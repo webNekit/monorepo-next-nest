@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   USER
   ADMIN
+  EDITOR
 }
 
 model User {
@@ -26,4 +27,19 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("users")
+}
+
+/// Глобальные настройки сайта (Название, Логотип и т.д.)
+/// Предполагается, что в этой таблице всегда будет только 1 запись.
+model SiteSettings {
+  id          String  @id @default(uuid())
+  siteName    String  @map("site_name")
+  description String?
+  logo        String? /// Имя файла загруженного логотипа
+  email       String? /// Контактный email для связи
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_settings")
 }

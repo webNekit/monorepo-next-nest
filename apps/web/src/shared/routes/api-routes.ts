@@ -13,4 +13,7 @@ export const API_ROUTES = {
         UPDATE: (id: string) => `/users/${id}`,
         DELETE: (id: string) => `/users/${id}`,
     },
+    SETTINGS: {
+        INDEX: "/settings",
+    },
 } as const;

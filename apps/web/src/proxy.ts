@@ -4,7 +4,7 @@ import { parse, Cookie } from 'set-cookie-parser';
 const ACCESS_TOKEN = 'access_token';
 const REFRESH_TOKEN = 'refresh_token';
 
-const PROTECTED_ROUTES = ['/profile', '/dashboard', '/admin'];
+const PROTECTED_ROUTES =['/profile', '/dashboard', '/admin'];
 const GUEST_ONLY_ROUTES = ['/login', '/register'];
 
 function isTokenExpired(token: string) {
@@ -20,7 +20,8 @@ function isTokenExpired(token: string) {
 
 // 2. Выносим огромную логику рефреша в отдельную функцию
 async function refreshAuthToken(refreshToken: string) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:9000/api';
+  // ИСПРАВЛЕНИЕ 1: Используем 127.0.0.1 для исключения проблем с IPv6 Node.js
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:9000/api';
   
   try {
     const refreshRes = await fetch(`${apiUrl}/auth/refresh`, {
@@ -37,7 +38,7 @@ async function refreshAuthToken(refreshToken: string) {
     const data = await refreshRes.json().catch(() => ({}));
     let newAccessToken = data.accessToken ?? data.data?.accessToken;
     
-    let parsedCookies: Cookie[] = [];
+    let parsedCookies: Cookie[] =[];
     const setCookieHeaders = refreshRes.headers.getSetCookie();
 
     if (setCookieHeaders?.length) {
@@ -58,7 +59,7 @@ async function refreshAuthToken(refreshToken: string) {
   }
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
   // Очистка сессии при протухшем токене
@@ -73,20 +74,22 @@ export async function middleware(request: NextRequest) {
   let accessToken = request.cookies.get(ACCESS_TOKEN)?.value;
 
   const requestHeaders = new Headers(request.headers);
-  let responseCookiesToSet: Cookie[] = [];
+  let responseCookiesToSet: Cookie[] =[];
 
   // === ЭТАП 1: ПРОВЕРКА И ОБНОВЛЕНИЕ ТОКЕНА ===
   if (refreshToken && (!accessToken || isTokenExpired(accessToken))) {
     const refreshResult = await refreshAuthToken(refreshToken);
 
     if (refreshResult.error) {
-      const redirectRes = NextResponse.redirect(new URL('/login', request.url));
+      // ИСПРАВЛЕНИЕ 2: Предотвращаем бесконечный цикл, если мы уже идем на /login
+      const redirectRes = pathname === '/login' 
+        ? NextResponse.next() 
+        : NextResponse.redirect(new URL('/login', request.url));
+        
+      // Жестко очищаем обе куки, чтобы сломанная сессия не вызывала ошибки в будущем
       redirectRes.cookies.delete(ACCESS_TOKEN);
+      redirectRes.cookies.delete(REFRESH_TOKEN);
       
-      // Удаляем рефреш только если бэкенд явно сказал, что он умер (401)
-      if (refreshResult.status === 401) {
-        redirectRes.cookies.delete(REFRESH_TOKEN);
-      }
       return redirectRes;
     }
 
@@ -106,7 +109,7 @@ export async function middleware(request: NextRequest) {
     }
 
     // Сохраняем куки от бэка для дальнейшей установки их в Response пользователю
-    responseCookiesToSet = refreshResult.backendCookies || [];
+    responseCookiesToSet = refreshResult.backendCookies ||[];
   }
 
   // === ЭТАП 2: РОУТИНГ И РЕДИРЕКТЫ ===
@@ -133,7 +136,7 @@ export async function middleware(request: NextRequest) {
   // Если были получены куки при рефреше — аккуратно проставляем их клиенту
   if (responseCookiesToSet.length > 0) {
     responseCookiesToSet.forEach(cookie => {
-      // Конвертируем возможный миллисекундный maxAge в секунды (фикс твоей старой логики)
+      // Конвертируем возможный миллисекундный maxAge в секунды
       let maxAge = cookie.maxAge;
       if (maxAge && maxAge > 1000000) maxAge = Math.floor(maxAge / 1000);
 
@@ -148,11 +151,6 @@ export async function middleware(request: NextRequest) {
         ...(cookie.expires ? { expires: cookie.expires } : {}),
       });
     });
-  } else if (refreshToken && accessToken) {
-    // Резервная установка куки (только для сценария обновления), если бэкенд не прислал Set-Cookie.
-    // Если токен только что обновился, но `responseCookiesToSet` почему-то пуст
-    // Важно делать это только если действительно происходил refresh (например, responseCookiesToSet определялся)
-    // В данном упрощении мы полагаемся на то, что бэк всегда возвращает Set-Cookie.
   }
 
   return response;

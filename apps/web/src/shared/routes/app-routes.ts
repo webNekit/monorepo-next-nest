@@ -9,6 +9,9 @@ export const APP_ROUTES = {
     ADMIN: {
         HOME: () => APP_ROUTES.root('/dashboard'),
         PROJECT: () => APP_ROUTES.root('/dashboard/project'),
+        SETTINGS: {
+            INDEX: () => APP_ROUTES.root('/dashboard/settings'),
+        },
         USER: {
             INDEX: () => APP_ROUTES.root('/dashboard/users'),
             CREATE: () => APP_ROUTES.root('/dashboard/users/create'),

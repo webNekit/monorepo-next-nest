@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import { requireAuth, requireUser } from "@/shared/auth/guards";
-import { Header } from "@/widgets/public/header";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,7 +28,6 @@ export default async function RootLayout({
   return (
     <html lang="ru">
       <body className={`${geistSans.variable} ${geistMono.variable} bg-[#020001] text-zinc-300 overflow-x-hidden min-h-screen relative selection:bg-red-500/30 selection:text-red-200 flex flex-col antialiased`}>
-        <Header user={user} />
         <main className="relative z-10">
         {children}
         </main>

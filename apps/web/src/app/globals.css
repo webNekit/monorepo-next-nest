@@ -5,6 +5,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-ton-black: #0a0a0a;
+  --color-ton-gray-dark: #141414;
+  --color-ton-gray-medium: #1c1c1c;
+  --color-ton-gray-light: #2a2a2a;
+  --color-ton-accent: #E50914;
+  --color-ton-border: #333333;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -119,12 +125,33 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    @apply border-border outline-ring/50;
   }
+
   body {
-    @apply bg-background text-foreground;
-    @apply bg-background text-foreground;
+    @apply bg-ton-black text-white;
   }
+
+  ::selection {
+    @apply bg-red-500/30;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0a0a0a;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #444;
+  }
+
   .glass-panel {
     background: rgba(20, 20, 23, 0.4);
     backdrop-filter: blur(24px);
@@ -134,9 +161,9 @@
   }
 
   .glass-sidebar {
-      background: rgba(10, 10, 12, 0.3);
-      backdrop-filter: blur(30px);
-      -webkit-backdrop-filter: blur(30px);
-      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(10, 10, 12, 0.3);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
   }
 }
